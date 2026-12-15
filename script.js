@@ -34,11 +34,35 @@ function generateBio() {
     .replace("{profession}", profession);
 
   document.getElementById("result").value = finalBio;
+  document.getElementById("copy-status").textContent = "";
 }
 
-function copyBio() {
+async function copyBio() {
   const textArea = document.getElementById("result");
+  const status = document.getElementById("copy-status");
+
+  if (!textArea.value.trim()) {
+    status.textContent = "Generate a bio first.";
+    return;
+  }
+
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(textArea.value);
+      status.textContent = "Bio copied.";
+      return;
+    }
+  } catch {
+    // Fall back when the browser refuses Clipboard API access.
+  }
+
+  textArea.focus();
   textArea.select();
-  document.execCommand("copy");
-  alert("Bio Copied!");
+  let copied = false;
+  try {
+    copied = typeof document.execCommand === "function" && document.execCommand("copy");
+  } catch {
+    // Leave the bio selected for manual copy.
+  }
+  status.textContent = copied ? "Bio copied." : "Couldn’t copy automatically. Copy the selected bio manually.";
 }
